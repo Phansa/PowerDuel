@@ -1,5 +1,5 @@
 import Table from "./Table";
-import Campaign from "./Campaign";
+import Campaign from "./Expedition";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {

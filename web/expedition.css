@@ -1,0 +1,286 @@
+.exp .options,
+.exp .row,
+.exp .path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+  justify-content: center;
+}
+.exp .row {
+  margin: 18px auto;
+}
+.cover .options {
+  justify-content: start;
+}
+.exp .classPick,
+.exp .build,
+.exp .piece,
+.exp .pathChoice {
+  flex-direction: column;
+  justify-content: start;
+  overflow: hidden;
+  gap: 8px;
+  background: linear-gradient(#25374a, #151621);
+  border: 1px solid #9c794b;
+  padding: 0 0 14px;
+}
+.classPick .art {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.classPick {
+  width: min(28%, 250px);
+}
+.classPick .hero1,
+.classPick .hero2 {
+  background-image: url(/portraits.webp);
+  background-size: 300% 100%;
+  background-position: var(--face) center;
+}
+.exp input {
+  padding: 10px;
+  border: 1px solid #8e7048;
+  border-radius: 7px;
+  background: #111929;
+  color: white;
+}
+.exp .build {
+  width: min(290px, 95%);
+  line-height: 1.5;
+}
+.build div:nth-last-child(2) {
+  font: 13px/1.55 Inter;
+  color: #d6dbe7;
+  margin: 0 12px;
+}
+.exp .piece {
+  width: 152px;
+  font: 12px/1.3 Inter;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+.exp .illustration {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.5;
+  background-size: cover;
+}
+.illustration b {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  background: #16428b;
+  border: 2px solid #aceaff;
+  border-radius: 50%;
+  width: 25px;
+  line-height: 21px;
+  color: white;
+  font-weight: 600;
+}
+.piece h4 {
+  margin: 0;
+  font: 700 14px Cinzel;
+  color: #ffe4a4;
+}
+.piece div:last-child {
+  padding: 0 5px;
+}
+.piece:disabled {
+  opacity: 0.65;
+  filter: saturate(0.6);
+  cursor: default;
+}
+.exp .overlay aside {
+  max-width: 950px;
+}
+.exp .pathChoice {
+  width: 230px;
+  padding: 22px;
+}
+.path > div {
+  padding: 10px;
+  font-size: 12px;
+  color: #a7acbc;
+}
+.path .here {
+  border-bottom: 2px solid #fa5;
+  color: #ffd281;
+}
+.exp fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.arena.skirmish {
+  height: clamp(470px, 60vh, 690px);
+  --size: clamp(70px, 11vh, 108px);
+}
+.skirmish .north {
+  top: 17%;
+}
+.skirmish .south {
+  top: 83%;
+}
+.skirmish .medallion {
+  display: block;
+  padding: 4px;
+}
+.skirmish .medallion .art {
+  width: 100%;
+}
+.skirmish .ability {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.skirmish .ability > div:last-child,
+.blade {
+  font: 12px Inter;
+  color: #fff;
+}
+.skirmish .ability:disabled {
+  cursor: default;
+}
+.skirmish .ability:enabled .sigil,
+.exp .ready {
+  box-shadow: 0 0 12px 3px #66eaaa;
+}
+.exp .chosen {
+  outline: 3px solid #fff39a;
+}
+.exp .valid {
+  outline: 3px solid #ffb05a;
+  box-shadow: 0 0 16px #ff9811;
+}
+.skirmish .minion {
+  padding: 0;
+  animation: appear 0.22s;
+  min-width: 0;
+}
+.skirmish .minion.wall {
+  border-radius: 14px 14px 45% 45%;
+  border-color: #e4ecff;
+}
+.skirmish .bubble {
+  outline: 3px solid #68dfff;
+}
+.skirmish .minion i {
+  position: absolute;
+  right: -3px;
+  top: -6px;
+  color: white;
+  text-shadow: 1px 1px black;
+}
+.skirmish .finish,
+.skirmish .notice {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  left: 88%;
+  padding: 9px 12px;
+}
+.skirmish .notice {
+  left: 50%;
+  padding: 5px 12px;
+  background: #101d23ba;
+  font-size: 12px;
+  max-width: 56%;
+}
+.skirmish .hp,
+.skirmish .life {
+  animation: pop 0.38s;
+}
+@keyframes pop {
+  50% {
+    scale: 1.35;
+  }
+}
+.exp .rail {
+  font-size: 13px;
+  text-align: right;
+}
+.exp .rail small {
+  text-align: left;
+}
+.exp .handRow {
+  gap: 8px;
+  margin: 0;
+}
+.exp .handRow .piece {
+  width: clamp(110px, 14%, 150px);
+}
+@media (max-width: 700px) {
+  .exp .classPick h3 {
+    font-size: 14px;
+  }
+  .exp .rail {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .exp .rail button {
+    padding: 7px;
+  }
+  .exp .rail small {
+    letter-spacing: 0;
+  }
+  .skirmish .finish {
+    font-size: 11px;
+    padding: 7px 5px;
+  }
+  .skirmish .turnTag {
+    left: 9%;
+  }
+  .skirmish .notice {
+    font-size: 10px;
+    padding: 4px;
+  }
+  .skirmish .ability {
+    font-size: 11px;
+  }
+  .skirmish .identity h3 {
+    font-size: 13px;
+  }
+  .skirmish .minion {
+    width: 12cqw;
+    height: 14cqw;
+  }
+  .skirmish .lane {
+    left: 48%;
+  }
+  .exp .piece,
+  .exp .handRow .piece {
+    width: 30%;
+    font-size: 10px;
+  }
+  .piece h4 {
+    font-size: 11px;
+  }
+  .exp .campaign {
+    padding: 5px 0;
+  }
+  .exp .classPick {
+    font-size: 11px;
+  }
+  .exp .overlay aside {
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skirmish * {
+    animation: none !important;
+  }
+}
+.skirmish .fighter .medallion {
+  position: relative;
+}
+.skirmish .medallion .hero0 {
+  background-position: 0 0;
+}
+.skirmish .lane .minion {
+  flex: none;
+}
+.exp .row .piece {
+  cursor: pointer;
+}

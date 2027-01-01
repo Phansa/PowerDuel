@@ -1,0 +1,138 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  createRun,
+  route,
+  actions,
+  move,
+  pick,
+  botChoice,
+  battle,
+} from "./expedition.js";
+function start() {
+  const s = createRun(0, 123);
+  route(s, "Pip");
+  return s;
+}
+function play(s, id, target) {
+  s.players[0].hand = [{ id }];
+  s.players[0].energy = 8;
+  return move(s, { type: "play", index: 0, target });
+}
+test("Seed replays, summons sleep, board cap and Guard restrict choices", () => {
+  let s = start();
+  assert.deepEqual(s, start());
+  for (let i = 0; i < 5; i++) s = play(s, 0);
+  assert.equal(s.players[0].board.length, 5);
+  assert.equal(
+    actions(s).some((x) => x.type === "attack"),
+    false,
+  );
+  assert.equal(play(s, 0).players[0].board.length, 5);
+  s.players[0].board[0].ready = true;
+  s.players[1].board = [{ id: 1, uid: 9, hp: 3, attack: 2 }];
+  const attacks = actions(s).filter((a) => a.type === "attack");
+  assert.equal(attacks.length, 1);
+  assert.equal(attacks[0].target, 9);
+  const frames = [];
+  s = move(s, attacks[0], frames);
+  assert.equal(s.players[0].board.length, 4);
+  assert.equal(s.players[1].board[0].hp, 2);
+  assert.deepEqual(frames[0].motion.dead, [1]);
+});
+test("Rush trades immediately and death triggers resolve", () => {
+  let s = start();
+  s.players[1].board = [{ id: 10, uid: 23, hp: 1, attack: 2 }];
+  s = play(s, 2);
+  const attacks = actions(s).filter((a) => a.type === "attack");
+  assert.equal(attacks.length, 1);
+  s = move(s, attacks[0]);
+  assert.equal(s.hp, 31);
+  assert.equal(s.players[1].board.length, 0);
+});
+test("Weapon attacks once per turn and relic adds durability", () => {
+  let s = start();
+  s.relics = [3];
+  s = play(s, 18);
+  s = move(s, { type: "attack", index: "you", target: "boss" });
+  assert.equal(s.players[0].weapon.uses, 2);
+  assert.equal(s.players[1].hp, 14);
+  assert.ok(!actions(s).some((a) => a.type === "attack"));
+});
+test("Camp upgrades one card, shop spends once and spring costs health", () => {
+  const s = createRun();
+  s.stage = 1;
+  route(s, "Camp");
+  pick(s, 1);
+  assert.equal(s.deck[1].plus, true);
+  route(s, "Trail");
+  assert.equal(s.stage, 3);
+  s.stage = 4;
+  route(s, "Shop");
+  const id = s.offers[0];
+  pick(s, id);
+  pick(s, id);
+  assert.equal(s.gold, 0);
+  assert.equal(s.deck.length, 13);
+  s.stage = 1;
+  s.phase = "map";
+  route(s, "Spring");
+  pick(s, "trade");
+  assert.equal(s.hp, 27);
+});
+test("Every encounter awards three choices and progresses through both elites", () => {
+  const s = createRun();
+  for (const name of [
+    "Pip",
+    "Camp",
+    "Elite",
+    "Quartzclaw",
+    "Spring",
+    "Elite",
+    "Vorr",
+  ]) {
+    route(s, name);
+    if (name === "Camp") {
+      pick(s, "rest");
+      continue;
+    }
+    if (name === "Spring") {
+      pick(s, "drink");
+      continue;
+    }
+    s.players[1].hp = 1;
+    Object.assign(s, play(s, 16, "boss"));
+    assert.equal(new Set(s.offers).size, 3);
+    pick(s, s.offers[0]);
+    if (s.phase === "relic") pick(s, s.offers[0]);
+  }
+  assert.equal(s.phase, "won");
+  assert.equal(s.relics.length, 3);
+});
+test("All class builds can complete a deterministic fight", () => {
+  for (let i = 0; i < 5; i++) {
+    let s = createRun(i, i);
+    battle(s, 0);
+    for (let n = 0; n < 250 && s.phase === "fight"; n++)
+      s = move(s, botChoice(s, 0) || { type: "end" });
+    assert.ok(["reward", "lost"].includes(s.phase));
+  }
+});
+test("every starter power has the right target, effect and cooldown", () => {
+  for (let build = 0; build < 5; build++) {
+    let s = createRun(build);
+    battle(s, 0);
+    s.players[0].charge = 5;
+    s.players[0].armor = 2;
+    for (const p of s.players)
+      p.board = [{ uid: ++s.serial, id: 1, hp: 3, max: 3, attack: 2 }];
+    const power = actions(s).find((a) => a.type === "power");
+    assert.equal(power.target, build < 2 ? "boss" : undefined);
+    s = move(s, power);
+    assert.equal(s.players[1].hp, [11, 13, 15, 17, 17][build]);
+    assert.equal(s.players[1].board[0].hp, build === 3 ? 1 : 3);
+    assert.equal(s.players[0].board[0].attack, build === 4 ? 3 : 2);
+    assert.equal(s.players[0].energy, build === 2 ? 2 : 1);
+    assert.ok(!actions(s).some((a) => a.type === "power"));
+  }
+});

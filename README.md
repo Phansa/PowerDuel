@@ -1,39 +1,33 @@
 # Power Duel
 
-[**Play Power Duel**](https://phansa.github.io/PowerDuel/) · [Development guide](web/README.md)
-
-A fantasy card game with two ways to play. Take the Warrior into the mines of Emberdeep, or watch two heroes fight an automatic duel.
+[Play Power Duel](https://phansa.github.io/PowerDuel/) · [Development guide](web/README.md)
 
 ![Pip the Kobold guarding the entrance to Emberdeep](web/public/mine.webp)
 
 ## Emberdeep
 
-Pip the Kobold has a pickaxe and a pocket full of dynamite. You have ten cards and a forge hammer.
+Lead a crew through Lantern Cut, Glasswater and the Last Forge. Start with a Warrior, Mage or Hunter deck. Your first opponent is Pip the Kobold.
 
-Choose Warrior and pick a ten-card starter deck. Each card builds Heat. Spend it on your deck’s signature power once per turn, or keep it to strengthen Bellbreaker.
+* Spend energy to summon up to five minions, cast spells and equip weapons. Each round refills your energy and raises the cap by one, up to eight.
+* Select an attacker and a highlighted target. Guard blocks attacks on other targets. Rush lets new minions attack other minions immediately.
+* Each card builds charge for your deck's special power. Bosses activate theirs every even round.
+* Claim one of three cards after each fight. Choose between shops, camps, springs and risky elite battles. Collect relics and unlock a starting gold bonus by clearing the forge.
 
-| Deck | Power | Heat | Effect |
-| --- | --- | --- | --- |
-| Embermaul | Forge Burst | 5 | Deal 12 damage |
-| Ironclad | Rivet Slam | 4 | Deal 3 damage plus your armor |
-| Quicksteel | Flash Step | 3 | Deal 4 damage, draw a card and gain 1 energy |
-
-Read the boss’s next attack on the board before spending your three energy. Every third turn the boss also activates a power before attacking. Pip steals one Heat, Quartzclaw breaks four armor and Vorr heals five health.
-
-Beat Pip, Quartzclaw and Vorr in one run. After each of the first two fights, choose one of three cards and recover up to six health. Your current run saves in this browser. Defeat sends you back to the first gate.
+Use a run seed to replay a route, try Hard for tougher enemies or take on the daily challenge. Progress saves locally. Classic Emberdeep keeps the earlier campaign and its saves available.
 
 ## Power Simulator
 
-Choose from nine heroes and watch a duel decided by powers, summons and fatigue. Pause, step through individual turns or double the speed. The battle log records each turn.
+Choose from nine heroes and watch a duel decided by powers, summons and fatigue. Pause, step through individual turns or double the speed.
 
 ## Development
 
-The playable game lives in [web](web/). With Node 24 and npm installed, run the following from the repository root.
+With Node 24 and npm installed, run the following from the repository root.
 
 ```sh
 cd web
 npm ci
 npm test
+node simulate.js 2000
 npm run dev
 ```
 

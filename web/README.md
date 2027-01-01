@@ -1,6 +1,6 @@
 # Power Duel
 
-The React app has two modes. `Campaign.jsx` and `run.js` implement Emberdeep, a three-fight deckbuilding run. `main.jsx` and `game.js` implement the automatic simulator.
+The main campaign is implemented in `Expedition.jsx` and `expedition.js`. `Campaign.jsx` and `run.js` implement Classic Emberdeep. `main.jsx` and `game.js` implement the automatic simulator.
 
 
 From web/ with Node 22.12+ run `npm ci`, then `npm run dev`. Run `npm test` for engine tests or `npm run build` for production.
