@@ -115,7 +115,7 @@ section,
   outline-offset: 2px;
   box-shadow: 0 0 24px #ffc44d55;
 }
-b {
+.tile b {
   position: absolute;
   top: 8px;
   right: 8px;

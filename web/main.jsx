@@ -1,3 +1,4 @@
+import Campaign from "./Campaign";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -300,7 +301,7 @@ function Arena({ game, set, speed }) {
     </div>
   );
 }
-function App() {
+function Simulator({ back }) {
   const [speed, pace] = useState(1);
   const [id, pick] = useState(0),
     [game, set] = useState(null),
@@ -328,6 +329,7 @@ function App() {
           />
           Power Duel
         </strong>
+        <button onClick={back}>Modes</button>
         <button onClick={() => show(true)}>
           <BookOpen />
           How to play
@@ -490,6 +492,14 @@ function App() {
         </div>
       )}
     </>
+  );
+}
+function App() {
+  const [auto, choose] = useState(false);
+  return auto ? (
+    <Simulator back={() => choose(false)} />
+  ) : (
+    <Campaign simulate={() => choose(true)} />
   );
 }
 createRoot(document.getElementById("root")).render(<App />);

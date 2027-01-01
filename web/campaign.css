@@ -1,0 +1,273 @@
+.campaign {
+  width: min(95%, 1050px);
+  padding: 18px 0 40px;
+}
+.cover,
+.encounter,
+.simLink,
+.dashboard {
+  border: 1px solid #8c724a;
+  border-radius: 18px;
+  overflow: hidden;
+  text-align: left;
+}
+.cover,
+.encounter {
+  background:
+    linear-gradient(90deg, #080c19ee, transparent 80%),
+    url(/mine.webp) center/cover;
+  background-size: cover;
+  background-position: center 42%;
+  padding: clamp(24px, 6vw, 76px);
+}
+.cover {
+  margin: 3vh auto 20px;
+  padding-block: clamp(68px, 13vh, 140px);
+}
+.cover h1 {
+  font-size: clamp(32px, 6vw, 78px);
+  line-height: 1.25;
+  color: #ffe6ac;
+}
+.cover p {
+  max-width: min(45%, 390px);
+  color: #f4eee2;
+  font-size: 17px;
+}
+.cover button,
+.restart {
+  padding-inline: 30px;
+}
+.simLink {
+  width: 100%;
+  padding: 26px;
+  background: linear-gradient(110deg, #172a3b, #171a28);
+  color: #bccbdf;
+  gap: 22px;
+}
+.simLink h3 {
+  color: #fff0cf;
+}
+.simLink svg {
+  width: 34px;
+  height: 34px;
+  color: #f4ca7d;
+}
+.simLink svg:last-child {
+  margin-left: auto;
+}
+.campaign h2 {
+  position: static;
+  margin: 18px auto 8px;
+}
+.encounter {
+  padding: 24px 5%;
+  min-height: 225px;
+}
+.encounter h2 {
+  margin: 6px 0;
+}
+.rail,
+.dashboard,
+.numbers,
+.health,
+.intent,
+.cardRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rail {
+  padding: 10px 0;
+  font-size: 13px;
+  color: #c8cfe1;
+}
+.rail small {
+  margin-right: auto;
+}
+.rail b {
+  color: #7edfff;
+}
+.rail button {
+  padding: 7px 12px;
+}
+.health {
+  font-weight: 600;
+}
+.health progress {
+  accent-color: #ef564e;
+  width: min(30vw, 260px);
+  height: 17px;
+}
+.intent {
+  color: #ffd291;
+  font-weight: 600;
+  margin-top: 18px;
+}
+.feedback {
+  color: #fff2d0;
+  margin-top: 8px;
+  font-size: 14px;
+  animation: appear 0.24s;
+}
+.dashboard {
+  padding: 12px 18px;
+  background: #181d2c;
+  margin: 12px 0 4px;
+  border-color: #484459;
+}
+.champ {
+  width: 60px;
+  aspect-ratio: 1;
+  border: 2px solid #eec37b;
+  border-radius: 50%;
+  background: url(/heroes.webp) left top/300%;
+}
+.numbers {
+  gap: 6px;
+  margin-top: 5px;
+}
+.numbers svg {
+  width: 18px;
+}
+.heat {
+  margin-left: auto;
+  color: #ffb35e;
+  border-color: #cf7435;
+}
+.heat:enabled {
+  box-shadow: 0 0 15px #fa851688;
+  background: #67251a;
+}
+.heat:disabled {
+  cursor: default;
+}
+.cardRow {
+  justify-content: center;
+  align-items: stretch;
+  flex-wrap: wrap;
+  margin: 12px auto 18px;
+}
+.runeCard {
+  width: min(18.6%, 175px);
+  display: block;
+  padding: 0 0 12px;
+  overflow: hidden;
+  position: relative;
+  border: 2px solid #dcae62;
+  border-radius: 14px;
+  background: linear-gradient(#4e3524, #191622);
+  font: 400 13px/1.4 Inter;
+  box-shadow: 0 6px 14px #0006;
+  transition: transform 0.2s;
+}
+.runeCard:enabled:hover {
+  transform: translateY(-7px);
+}
+.runeCard:disabled {
+  filter: grayscale(0.8);
+  opacity: 0.58;
+  cursor: default;
+}
+.painting {
+  position: relative;
+  aspect-ratio: 1.52;
+  background: url(/relics.webp);
+  background-size: 300% 300%;
+  border-bottom: 1px solid #c69551;
+}
+.painting b {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  border: 2px solid #a9eaff;
+  line-height: 26px;
+  width: 30px;
+  border-radius: 50%;
+  background: radial-gradient(#3476e5, #072765);
+  font-size: 18px;
+}
+.runeCard h4 {
+  font: 700 16px Cinzel;
+  color: #ffda92;
+  margin: 10px 0 4px;
+}
+.runeCard > div:last-child {
+  min-height: 42px;
+  padding: 0 6px;
+}
+.campaign .overlay {
+  z-index: 9;
+}
+.restart {
+  margin: auto;
+}
+@media (max-width: 760px) {
+  .cover {
+    background-position: 67% center;
+    padding: 150px 18px 22px;
+    background-image:
+      linear-gradient(transparent, #050a15 82%), url(/mine.webp);
+  }
+  .cover p {
+    max-width: 100%;
+    font-size: 14px;
+  }
+  .encounter {
+    background-position: 64% center;
+    padding: 16px 12px;
+    min-height: 172px;
+  }
+  .encounter h2 {
+    font-size: 20px;
+  }
+  .dashboard {
+    padding: 8px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .champ {
+    display: none;
+  }
+  .dashboard button,
+  .rail button,
+  header button {
+    font-size: 12px;
+    padding: 10px 7px;
+    gap: 4px;
+  }
+  .dashboard button svg,
+  .rail button svg,
+  header button svg {
+    display: none;
+  }
+  .rail {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .cardRow {
+    gap: 6px;
+  }
+  .runeCard {
+    width: 32%;
+    font-size: 11px;
+  }
+  .runeCard h4 {
+    font-size: 12px;
+  }
+  .painting b {
+    width: 23px;
+    line-height: 19px;
+    font-size: 14px;
+  }
+  .simLink {
+    padding: 16px;
+    gap: 10px;
+  }
+  .simLink h3 {
+    font-size: 17px;
+  }
+  .campaign p {
+    font-size: 13px;
+  }
+}
