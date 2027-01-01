@@ -716,9 +716,10 @@ export default function Expedition({ simulate }) {
                     <>
                       <p>
                         Play cards with energy. Start at 1, refill with one more
-                        each round up to 8. Draw two cards each round, up to
-                        eight in hand. Discards reshuffle. After round 15 both
-                        heroes take increasing damage.
+                        each round up to 8. Both sides draw two cards each
+                        round, up to eight in hand. Discards reshuffle. Later
+                        opponents have one extra energy up to the cap. After
+                        round 15 both heroes take increasing damage.
                       </p>
                       <p>
                         Summon up to five minions. Select a ready ally and a

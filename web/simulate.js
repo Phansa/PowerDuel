@@ -1,5 +1,6 @@
 import { createRun, battle, move, botChoice } from "./expedition.js";
 const n = Number(process.argv[2] || 1000);
+let byFoe = [0, 0, 0, 0, 0, 0];
 let wins = 0,
   turns = 0;
 for (let i = 0; i < n; i++) {
@@ -10,6 +11,7 @@ for (let i = 0; i < n; i++) {
     if (s.turn > 100) throw Error("stalled");
   }
   wins += Number(s.phase === "reward");
+  byFoe[s.foe] += Number(s.phase === "reward");
   turns += s.turn;
 }
-console.log({ matches: n, wins, averageTurns: turns / n });
+console.log({ matches: n, wins, byFoe, averageTurns: turns / n });

@@ -564,10 +564,10 @@ function apply(s, side, a) {
 }
 function dawn(s, side) {
   const p = s.players[side];
-  p.energy = Math.min(8, s.turn);
+  p.energy = Math.min(8, s.turn + Number(side === 1 && s.foe !== 0));
   p.used = false;
   p.swung = false;
-  draw(s, p, side ? 1 : 2);
+  draw(s, p, 2);
   for (const u of p.board) {
     u.ready = true;
     if (!u.echo) effect(s, side, library[u.id].dawn);
