@@ -160,7 +160,7 @@ function App() {
     <>
       <header>
         <strong>
-          <Swords size={29} />
+          <img src={import.meta.env.BASE_URL + "power-duel.png"} width="42" height="42" alt="" />
           Power Duel
         </strong>
         <button onClick={() => show(true)}>
