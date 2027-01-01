@@ -1,16 +1,23 @@
+import Table from "./Table";
 import React, { useState } from "react";
 import {
   Swords,
   ChevronRight,
   ArrowLeft,
-  Shield,
-  Flame,
-  Heart,
   Layers,
   BookOpen,
   X,
 } from "lucide-react";
-import { act, begin, cards, foes, intent } from "./run";
+import {
+  act,
+  starters,
+  startRun,
+  bossPowers,
+  powerDue,
+  cards,
+  foes,
+  intent,
+} from "./run";
 import "./campaign.css";
 
 function Card({ id, disabled, onClick }) {
@@ -29,6 +36,163 @@ function Card({ id, disabled, onClick }) {
       <h4>{name}</h4>
       <div>{description}</div>
     </button>
+  );
+}
+function glyph(id) {
+  return {
+    backgroundPosition: (id % 3) * 50 + "% " + Math.floor(id / 3) * 50 + "%",
+  };
+}
+function Setup({ stage, advance, start }) {
+  return (
+    <div className="setup">
+      <small>
+        Emberdeep · {stage === "class" ? "1 · Class" : "2 · Starter deck"}
+      </small>
+      <h1>
+        {stage === "class" ? "Choose your class" : "Choose your starter deck"}
+      </h1>
+      {stage === "class" ? (
+        <button className="chooseClass" onClick={() => advance("decks")}>
+          <div className="art" />
+          <div>
+            <h2>Warrior</h2>Build Heat with every card. Spend it on a signature
+            power.<div className="pick">Choose Warrior →</div>
+          </div>
+        </button>
+      ) : (
+        <>
+          <p>Warrior · 10 cards · 32 health · First opponent: Pip the Kobold</p>
+          <div className="starterGrid">
+            {starters.map((d, i) => (
+              <button key={d.name} onClick={() => start(startRun(i))}>
+                <div className="painting" style={glyph(d.icon)} />
+                <h3>{d.name}</h3>
+                <small>
+                  {d.power} · {d.cost} Heat
+                </small>
+                <p>{d.description}</p>
+                <div className="manifest">
+                  {[...new Set(d.deck)].map((id) => (
+                    <div key={id}>
+                      {d.deck.filter((c) => c === id).length} × {cards[id][0]}
+                    </div>
+                  ))}
+                </div>
+                <div className="pick">Battle Pip →</div>
+              </button>
+            ))}
+          </div>
+          <button onClick={() => advance("class")}>← Classes</button>
+        </>
+      )}
+    </div>
+  );
+}
+function Duel({ s, play }) {
+  const [name, zone, image, max] = foes[s.level];
+  const [move, hit] = intent(s);
+  const deck = starters[s.starter ?? 0],
+    boss = bossPowers[s.level];
+  const ready = !s.usedPower && s.heat >= deck.cost;
+  return (
+    <>
+      <Table mode="manual">
+        <div className="fighter north">
+          <div className="identity">
+            <small>{zone}</small>
+            <h3>{name}</h3>
+            <div>
+              {s.enemy} / {max} HP
+            </div>
+          </div>
+          <div className="medallion" key={s.enemy}>
+            <div
+              className="art foe"
+              style={{
+                backgroundImage:
+                  "url(" + import.meta.env.BASE_URL + image + ".webp)",
+              }}
+            />
+            <div className="hp">{s.enemy}</div>
+          </div>
+          <div className={"ability " + (powerDue(s) ? "lit" : "")}>
+            <div className="sigil" style={glyph(boss.icon)} />
+            {boss.name}
+            <div>
+              {boss.text} ·{" "}
+              {powerDue(s) ? "Now" : "T" + (s.turn + 3 - (s.turn % 3))}
+            </div>
+          </div>
+        </div>
+        <div className="forecast">
+          <Swords size={16} />
+          {move} · {hit} damage
+        </div>
+        <div className="report" key={s.moves} aria-live="polite">
+          {s.message}
+        </div>
+        <div className="turnTag">Turn {s.turn}</div>
+        <button className="gold end" onClick={() => play("end")}>
+          End turn
+        </button>
+        <div className="fighter south">
+          <div className="identity">
+            <small>Warrior</small>
+            <h3>{deck.name}</h3>
+            <div>◆ {s.energy} energy</div>
+          </div>
+          <div className="medallion" key={s.hp}>
+            <div className="art" />
+            <div className="hp" title="Health">
+              {s.hp}
+            </div>
+            <div className="armor" title="Armor">
+              {s.armor}
+            </div>
+          </div>
+          <button
+            className={"ability " + (ready ? "lit" : "")}
+            disabled={!ready}
+            title={deck.description}
+            onClick={() => play("hammer")}
+          >
+            <div className="sigil" style={glyph(deck.icon)} />
+            {deck.power}
+            <div>{s.usedPower ? "Used" : deck.cost + " Heat"}</div>
+          </button>
+        </div>
+        <div className="pile friendly">
+          {Array.from({ length: Math.ceil(s.pile.length / 5) }, (_, i) => (
+            <div className="back" key={i} style={{ bottom: i * 4 }}>
+              ✧
+            </div>
+          ))}
+          <div className="back deal" key={s.turn}>
+            ✧
+          </div>
+          <output>Draw {s.pile.length}</output>
+        </div>
+      </Table>
+      <div className="rail">
+        <small>Discard {s.discard.length}</small>
+        <b>◆ {s.energy} energy</b>
+        <div>🔥 {s.heat}/5 Heat</div>
+      </div>
+      <div className="cardRow">
+        {s.hand.map((id, i) => (
+          <Card
+            key={i + "-" + id}
+            id={id}
+            onClick={() => play(i)}
+            disabled={cards[id][1] > s.energy}
+          />
+        ))}
+      </div>
+      <p>
+        {deck.power} · {deck.cost} Heat · {deck.description}
+      </p>
+    </>
   );
 }
 const saveKey = "powerduel-forge-1";
@@ -55,8 +219,8 @@ export default function Campaign({ simulate }) {
   function play(action) {
     update(act(s, action));
   }
-  const [name, zone, image, max] = foes[s?.level || 0];
-  const [move, hit] = s ? intent(s) : [];
+  const [name] = foes[s?.level || 0];
+
   const fighting = s?.phase === "fight";
   return (
     <>
@@ -69,7 +233,7 @@ export default function Campaign({ simulate }) {
           />
           Power Duel
         </strong>
-        {home ? (
+        {home === true ? (
           <button onClick={() => open("rules")}>
             <BookOpen />
             How to play
@@ -82,7 +246,19 @@ export default function Campaign({ simulate }) {
         )}
       </header>
       <main className="campaign">
-        {home ? (
+        {typeof home === "string" ? (
+          <Setup
+            stage={home}
+            advance={menu}
+            start={(next) => {
+              if (
+                !active ||
+                window.confirm("Replace your saved run with this deck?")
+              )
+                update(next);
+            }}
+          />
+        ) : home ? (
           <>
             <div className="cover">
               <small>Single player · Warrior</small>
@@ -93,11 +269,16 @@ export default function Campaign({ simulate }) {
               </p>
               <button
                 className="gold"
-                onClick={() => update(active ? s : begin())}
+                onClick={() => (active ? update(s) : menu("class"))}
               >
                 {active ? "Continue · Level " + (s.level + 1) : "Start run"}
                 <ChevronRight />
               </button>
+              {active && (
+                <button style={{ marginTop: 12 }} onClick={() => menu("class")}>
+                  New run
+                </button>
+              )}
             </div>
             <button className="simLink" onClick={simulate}>
               <Swords />
@@ -120,85 +301,13 @@ export default function Campaign({ simulate }) {
                 Rules
               </button>
             </div>
-            <div
-              className="encounter"
-              style={{
-                backgroundImage:
-                  "linear-gradient(90deg,#080a12ed,transparent 80%),url(" +
-                  import.meta.env.BASE_URL +
-                  image +
-                  ".webp)",
-              }}
-            >
-              <small>
-                Level {s.level + 1} · {zone}
-              </small>
-              <h2>{name}</h2>
-              <div className="health">
-                <progress value={s.enemy} max={max} />
-                {s.enemy} / {max}
-              </div>
-              {fighting && (
-                <div className="intent">
-                  <Swords size={17} /> {move} · {hit} damage next
-                </div>
-              )}
-              <div key={s.moves} className="feedback">
-                {s.message}
-              </div>
-            </div>
             {fighting ? (
-              <>
-                <div className="dashboard">
-                  <div className="champ" />
-                  <div>
-                    <small>Warrior</small>
-                    <div className="numbers">
-                      <Heart fill="#d14444" />
-                      {s.hp}/32 <Shield />
-                      {s.armor}
-                    </div>
-                  </div>
-                  <button
-                    className="heat"
-                    disabled={s.heat < 5}
-                    onClick={() => play("hammer")}
-                  >
-                    <Flame />
-                    {s.heat === 5 ? "Burst · 9 dmg" : "Heat " + s.heat + "/5"}
-                  </button>
-                  <button className="gold" onClick={() => play("end")}>
-                    End turn
-                    <ChevronRight />
-                  </button>
-                </div>
-                <div className="rail">
-                  <small>Turn {s.turn}</small>
-                  <b>◆ {s.energy} / 3 energy</b>
-                  <div>
-                    Draw {s.pile.length} · Discard {s.discard.length}
-                  </div>
-                </div>
-                <div className="cardRow">
-                  {s.hand.map((id, i) => (
-                    <Card
-                      key={i + "-" + id}
-                      id={id}
-                      onClick={() => play(i)}
-                      disabled={cards[id][1] > s.energy}
-                    />
-                  ))}
-                </div>
-                <p>
-                  Each card adds 1 Heat. At 5, unleash a free burst or keep the
-                  Heat for Bellbreaker.
-                </p>
-              </>
+              <Duel s={s} play={play} />
             ) : s.phase === "reward" ? (
               <>
-                <h2>Claim a card</h2>
+                <h2>{name} defeated</h2>
                 <p>
-                  Choose one to keep. Recover 6 health and enter{" "}
+                  Add one of three cards to your deck. Heal up to 6 and enter{" "}
                   {foes[s.level + 1][1]}.
                 </p>
                 <div className="cardRow">
@@ -220,10 +329,7 @@ export default function Campaign({ simulate }) {
                     : name + " ended your run."}{" "}
                   · {s.deck.length} cards
                 </p>
-                <button
-                  className="gold restart"
-                  onClick={() => update(begin())}
-                >
+                <button className="gold restart" onClick={() => menu("class")}>
                   New run
                 </button>
               </>
@@ -268,8 +374,9 @@ export default function Campaign({ simulate }) {
                     reshuffle when empty. Enemy damage rises every three turns.
                   </p>
                   <p>
-                    Each card adds Heat after it resolves. At 5 Heat, tap Burst
-                    to spend it for 9 damage. Heat lasts until the fight ends.
+                    Each card adds Heat, up to 5. Tap your deck’s power once per
+                    turn when you have enough Heat. Every third turn the boss
+                    uses its power before attacking.
                   </p>
                   <p>
                     Choose a card and heal 6 between fights. Losing resets the

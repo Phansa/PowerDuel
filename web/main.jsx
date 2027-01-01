@@ -1,3 +1,4 @@
+import Table from "./Table";
 import Campaign from "./Campaign";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -139,11 +140,7 @@ function Arena({ game, set, speed }) {
   const cast = event?.power;
   const Rune = icons[cast];
   return (
-    <div
-      ref={board}
-      className="arena"
-      style={{ "--duration": 1.12 / speed + "s" }}
-    >
+    <Table board={board} duration={1.12 / speed}>
       {game.players.map((p, i) => {
         const units = [...p.units];
         if (event && event.side !== i)
@@ -298,7 +295,7 @@ function Arena({ game, set, speed }) {
           ))}
         </div>
       )}
-    </div>
+    </Table>
   );
 }
 function Simulator({ back }) {

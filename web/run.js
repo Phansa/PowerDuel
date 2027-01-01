@@ -62,12 +62,44 @@ function draw(s, n) {
     s.hand.push(s.pile.pop());
   }
 }
+export const starters = [
+  {
+    name: "Embermaul",
+    icon: 2,
+    deck: [0, 0, 0, 1, 1, 2, 2, 2, 3, 4],
+    power: "Forge Burst",
+    cost: 5,
+    description:
+      "Deal 12 damage. Stoke the forge or save Heat for Bellbreaker.",
+  },
+  {
+    name: "Ironclad",
+    icon: 1,
+    deck: [0, 0, 1, 1, 1, 1, 2, 2, 3, 4],
+    power: "Rivet Slam",
+    cost: 4,
+    description: "Deal 3 damage plus your armor. Keep the armor.",
+  },
+  {
+    name: "Quicksteel",
+    icon: 4,
+    deck: [0, 0, 1, 1, 2, 3, 3, 4, 4, 4],
+    power: "Flash Step",
+    cost: 3,
+    description: "Deal 4 damage, draw a card and gain 1 energy.",
+  },
+];
+export function startRun(index) {
+  return begin(0, [...starters[index].deck], 32, index);
+}
 export function begin(
   level = 0,
   deck = [0, 0, 0, 1, 1, 1, 2, 2, 3, 4],
   hp = 32,
+  starter = 0,
 ) {
   const s = {
+    starter,
     level,
     deck,
     hp,
@@ -97,6 +129,7 @@ export function act(state, action) {
       state.level + 1,
       [...state.deck, action],
       Math.min(32, state.hp + 6),
+      state.starter,
     );
   if (state.phase !== "fight") return state;
   const s = structuredClone(state);
@@ -104,9 +137,16 @@ export function act(state, action) {
   let damage = 0;
   if (action === "end") {
     const [name, hit] = intent(s);
+    const due = powerDue(s);
+    if (due) {
+      if (s.level === 0) s.heat = Math.max(0, s.heat - 1);
+      if (s.level === 1) s.armor = Math.max(0, s.armor - 4);
+      if (s.level === 2) s.enemy = Math.min(foes[2][3], s.enemy + 5);
+    }
     const loss = Math.max(0, hit - s.armor);
     s.hp = Math.max(0, s.hp - loss);
     s.message = name + " · " + (loss ? loss + " health lost" : "Blocked");
+    if (due) s.message = bossPowers[s.level].name + " · " + s.message;
     if (!s.hp) {
       s.phase = "lost";
       return s;
@@ -116,14 +156,22 @@ export function act(state, action) {
     s.armor = 0;
     s.energy = 3;
     s.turn++;
+    s.usedPower = false;
     draw(s, 5);
     return s;
   }
   if (action === "hammer") {
-    if (s.heat < 5) return state;
-    damage = 9;
-    s.heat = 0;
-    s.message = "Forge burst";
+    const style = s.starter ?? 0;
+    const ability = starters[style];
+    if (s.heat < ability.cost || s.usedPower) return state;
+    s.usedPower = true;
+    s.heat -= ability.cost;
+    s.message = ability.power;
+    damage = [12, 3 + s.armor, 4][style];
+    if (style === 2) {
+      s.energy++;
+      draw(s, 1);
+    }
   } else {
     const id = s.hand[action];
     if (id === undefined || cards[id][1] > s.energy) return state;
@@ -177,4 +225,12 @@ export function act(state, action) {
     );
   }
   return s;
+}
+export const bossPowers = [
+  { name: "Pocket Ash", text: "Steals 1 Heat", icon: 3 },
+  { name: "Fault Line", text: "Breaks 4 armor", icon: 7 },
+  { name: "Kiln Heart", text: "Restores 5 health", icon: 6 },
+];
+export function powerDue(s) {
+  return s.turn % 3 === 0;
 }

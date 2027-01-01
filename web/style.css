@@ -1111,3 +1111,19 @@ em {
     display: none;
   }
 }
+.hero1 {
+  --face: 0%;
+}
+.hero2 {
+  --face: 50%;
+}
+.hero4 {
+  --face: 100%;
+}
+.tile:is(.hero1, .hero2, .hero4),
+.medallion :is(.hero1, .hero2, .hero4),
+.portrait:is(.hero1, .hero2, .hero4):after {
+  background-image: url(/portraits.webp);
+  background-size: 300% 100%;
+  background-position: var(--face) center !important;
+}

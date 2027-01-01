@@ -10,7 +10,15 @@ A fantasy card game with two ways to play. Take the Warrior into the mines of Em
 
 Pip the Kobold has a pickaxe and a pocket full of dynamite. You have ten cards and a forge hammer.
 
-Each turn, read the enemy’s next attack and spend three energy on offense or armor. Every card builds Heat. At five Heat you can unleash a free nine-damage burst, or keep the forge hot to make Bellbreaker hit harder.
+Choose Warrior and pick a ten-card starter deck. Each card builds Heat. Spend it on your deck’s signature power once per turn, or keep it to strengthen Bellbreaker.
+
+| Deck | Power | Heat | Effect |
+| --- | --- | --- | --- |
+| Embermaul | Forge Burst | 5 | Deal 12 damage |
+| Ironclad | Rivet Slam | 4 | Deal 3 damage plus your armor |
+| Quicksteel | Flash Step | 3 | Deal 4 damage, draw a card and gain 1 energy |
+
+Read the boss’s next attack on the board before spending your three energy. Every third turn the boss also activates a power before attacking. Pip steals one Heat, Quartzclaw breaks four armor and Vorr heals five health.
 
 Beat Pip, Quartzclaw and Vorr in one run. After each of the first two fights, choose one of three cards and recover up to six health. Your current run saves in this browser. Defeat sends you back to the first gate.
 
