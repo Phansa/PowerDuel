@@ -53,6 +53,7 @@ export function step(game) {
   const p = players[side],
     enemy = players[1 - side];
   const events = [];
+  let power = null;
   draw(p, events);
   if (p.hp && turn > 1) {
     const round = Math.ceil(turn / 2);
@@ -65,6 +66,7 @@ export function step(game) {
       enemy.hp &&
       !((p.id === 3 && p.units === 7) || (p.id === 6 && p.units === 4))
     ) {
+      power = p.id;
       events.push(heroes[p.id][1]);
       switch (p.id) {
         case 0:
@@ -98,7 +100,7 @@ export function step(game) {
   return {
     turn,
     players,
-    log: [{ turn, side, text: events.join(" · ") }, ...game.log],
+    log: [{ turn, side, power, text: events.join(" · ") }, ...game.log],
     result: !players[0].hp ? "Defeat" : !players[1].hp ? "Victory" : "",
   };
 }

@@ -29,3 +29,13 @@ test("mill and escalating fatigue through armor", () => {
   while (!g.result) g = step(g);
   assert.match(g.log[0].text, /Fatigue/);
 });
+test("only powers actually cast trigger animation cues", () => {
+  for (let id = 0; id < heroes.length; id++) {
+    const first = step(start((id + 1) % 9, id));
+    assert.equal(first.log[0].power, null);
+    assert.equal(step(first).log[0].power, id);
+    first.players[1].deck = 0;
+    first.players[1].hp = 1;
+    assert.equal(step(first).log[0].power, null);
+  }
+});

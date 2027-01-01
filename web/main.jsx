@@ -26,13 +26,122 @@ import "@fontsource/cinzel/latin-700.css";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
 import "./style.css";
-const icons = [Shield, Crosshair, Snowflake, Sun, Sparkles, Sword, Zap, Skull, Leaf];
+const icons = [
+  Shield,
+  Crosshair,
+  Snowflake,
+  Sun,
+  Sparkles,
+  Sword,
+  Zap,
+  Skull,
+  Leaf,
+];
 function art(i) {
   return {
     backgroundPosition: (i % 3) * 50 + "% " + Math.floor(i / 3) * 50 + "%",
   };
 }
+function Arena({ game, set, speed }) {
+  const event = game.log[0];
+  const cast = event?.power;
+  const Rune = icons[cast];
+  return (
+    <div className="arena" style={{ "--duration": 1.12 / speed + "s" }}>
+      {game.players.map((p, i) => {
+        const Power = icons[p.id];
+        return (
+          <React.Fragment key={i}>
+            <div
+              className={
+                "fighter " +
+                (i ? "north" : "south") +
+                (event?.side === i ? " acting" : "")
+              }
+            >
+              <div className="identity">
+                <small>{i ? "Opponent" : "You"}</small>
+                <h3>{heroes[p.id][0]}</h3>
+                <div className="counts">
+                  <Layers size={15} /> {p.deck} left · {p.hand} held
+                </div>
+                {p.fatigue > 0 && <em>Fatigue {p.fatigue}</em>}
+              </div>
+              <div className="medallion">
+                <div className="art" style={art(p.id)} />
+                <div className="hp" title="Health">
+                  {p.hp}
+                </div>
+                <div className="armor" title="Armor">
+                  {p.armor}
+                </div>
+              </div>
+              <div className="ability" title={heroes[p.id][2]}>
+                <Power />
+                {heroes[p.id][1]}
+                {p.units > 0 && (
+                  <div className="units">
+                    {Array.from({ length: p.units }, (_, j) =>
+                      p.id === 3 ? <Shield key={j} /> : <Zap key={j} />,
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className={"fan " + (i ? "top" : "bottom")}>
+              {Array.from({ length: p.hand }, (_, j) => {
+                const n = j - (p.hand - 1) / 2;
+                return (
+                  <button
+                    key={j}
+                    disabled={!!i || !!game.result}
+                    style={{
+                      "--angle": n * 4 + "deg",
+                      "--lift": (i ? -1 : 1) * n * n + "px",
+                    }}
+                    title={i ? "Opponent card" : "Play blank card · 0 cost"}
+                    onClick={() =>
+                      set((g) => ({
+                        ...g,
+                        players: [
+                          { ...g.players[0], hand: g.players[0].hand - 1 },
+                          g.players[1],
+                        ],
+                      }))
+                    }
+                  >
+                    {i ? "✧" : "0"}
+                  </button>
+                );
+              })}
+            </div>
+          </React.Fragment>
+        );
+      })}
+      <div className="turnTag">Turn {game.turn}</div>
+      <div className="event" key={game.turn}>
+        {game.result ||
+          (Rune ? heroes[cast][1] : event?.text || "Battle begins")}
+      </div>
+      {Rune && (
+        <div
+          key={"cast" + game.turn}
+          className={"spell spell" + cast}
+          style={{ "--origin": event.side ? "-26%" : "26%" }}
+        >
+          <div className="bolt">
+            <Rune />
+          </div>
+          {Array.from({ length: 12 }, (_, j) => (
+            <i key={j} style={{ "--ray": 30 * j + "deg" }} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 function App() {
+  const [speed, pace] = useState(1);
   const [id, pick] = useState(0),
     [game, set] = useState(null),
     [running, run] = useState(false),
@@ -44,9 +153,9 @@ function App() {
   }
   useEffect(() => {
     if (!game || game.result || !running || rules) return;
-    const timer = setTimeout(() => set(step), 850);
+    const timer = setTimeout(() => set(step), 1450 / speed);
     return () => clearTimeout(timer);
-  }, [game, running, rules]);
+  }, [game, running, rules, speed]);
   return (
     <>
       <header>
@@ -59,7 +168,7 @@ function App() {
           How to play
         </button>
       </header>
-      <main>
+      <main className={game ? "duel" : ""}>
         <h1>
           {game ? game.result || "Turn " + game.turn : "Choose your hero"}
         </h1>
@@ -122,55 +231,7 @@ function App() {
           </section>
         ) : (
           <article>
-            <div className="pair">
-              {game.players.map((p, i) => (
-                <aside
-                  key={i}
-                  className={game.turn && game.turn % 2 !== i ? "active" : ""}
-                >
-                  <div className="art" style={art(p.id)} />
-                  <small>{i ? "AI opponent" : "You"}</small>
-                  <h3>{heroes[p.id][0]}</h3>
-                  <div className="stats">
-                    <Heart color="#ff8484" />
-                    {p.hp}
-                    <Shield />
-                    {p.armor}
-                    <Layers />
-                    {p.deck}
-                  </div>
-                  <p>
-                    Hand {p.hand}/10 · Fatigue {p.fatigue}
-                    {p.units ? " · Summons " + p.units : ""}
-                  </p>
-                  {!i && (
-                    <div className="hand">
-                      {Array.from({ length: p.hand }, (_, j) => (
-                        <button
-                          key={j}
-                          disabled={!!game.result}
-                          title="Play blank card (0 cost, no effect)"
-                          onClick={() =>
-                            set((g) => ({
-                              ...g,
-                              players: [
-                                {
-                                  ...g.players[0],
-                                  hand: g.players[0].hand - 1,
-                                },
-                                g.players[1],
-                              ],
-                            }))
-                          }
-                        >
-                          0
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </aside>
-              ))}
-            </div>
+            <Arena game={game} set={set} speed={speed} />
             <div className="controls">
               {game.result ? (
                 <button className="gold" onClick={fight}>
@@ -190,6 +251,12 @@ function App() {
                   >
                     <StepForward />
                     Next turn
+                  </button>
+                  <button
+                    onClick={() => pace(speed === 1 ? 2 : 1)}
+                    aria-label="Change battle speed"
+                  >
+                    {speed}×
                   </button>
                 </>
               )}
