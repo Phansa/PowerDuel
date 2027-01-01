@@ -943,3 +943,171 @@ em {
     animation: none;
   }
 }
+.tile.hero7,
+.medallion .hero7,
+.portrait.hero7:after {
+  background-image: url(/warlock.webp);
+  background-position: center !important;
+  background-size: cover;
+}
+.socket,
+.powerIcon,
+.missile {
+  width: clamp(42px, 6vw, 64px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+}
+.socket {
+  position: relative;
+}
+.powerIcon,
+.missile {
+  background-image: url(/powers.webp);
+  background-size: 300% 300%;
+  border: 3px ridge #f1c16b;
+  box-shadow: 0 3px 6px black;
+}
+.missile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 0 22px 6px #ffdd70;
+  z-index: 5;
+}
+.acting {
+  z-index: 4;
+  pointer-events: none;
+}
+.acting .ability {
+  pointer-events: auto;
+}
+.acting .medallion {
+  z-index: 4;
+}
+.weapon {
+  position: absolute;
+  left: -24%;
+  top: 8%;
+  rotate: -12deg;
+}
+.weapon .powerIcon {
+  width: clamp(32px, 6cqh, 50px);
+}
+.weapon label {
+  display: block;
+  background: #291718;
+  border: 1px solid #efb461;
+  border-radius: 10px;
+  font: bold 12px Georgia;
+  margin-top: -5px;
+  position: relative;
+}
+.minion.totem {
+  background-image: url(/totems.webp);
+  background-size: 200% 200%;
+}
+.totem.t0 {
+  background-position: 0 0;
+}
+.totem.t1 {
+  background-position: 100% 0;
+  border-radius: 28% 28% 50% 50%;
+  border-color: #ffcc74;
+}
+.totem.t2 {
+  background-position: 0 100%;
+}
+.totem.t3 {
+  background-position: 100% 100%;
+}
+.minion .life {
+  left: auto;
+  right: -4px;
+  color: white;
+  background: #af2626;
+}
+.traits {
+  margin: 0 22px 16px;
+  font-size: 12px;
+  color: #d6dbec;
+}
+.traits > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.traits strong {
+  justify-content: start;
+  font: 600 13px Inter;
+}
+.traits .minion {
+  width: 32px;
+  height: 36px;
+  flex: none;
+}
+.arena .spell {
+  inset: auto;
+  width: 0;
+  height: 0;
+  z-index: 6;
+}
+.arena .bolt,
+.arena .spell i {
+  animation-duration: calc(var(--duration) * 0.54);
+  animation-delay: calc(var(--duration) * 0.46);
+  animation-fill-mode: forwards;
+  visibility: hidden;
+}
+.arena .bolt {
+  animation-name: var(--motion), reveal;
+}
+.arena .spell i {
+  animation-name: burst, reveal;
+}
+@keyframes reveal {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+.arrival {
+  animation-name: materialize;
+}
+@keyframes materialize {
+  from {
+    opacity: 0;
+    scale: 0.25;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.arrival.fallen {
+  animation: fadeUnit var(--duration) forwards;
+}
+@keyframes fadeUnit {
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+.arena .lane {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival,
+  .arrival.fallen {
+    animation: none;
+  }
+  .arrival.fallen {
+    display: none;
+  }
+}

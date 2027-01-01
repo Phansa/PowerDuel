@@ -20,7 +20,7 @@ import {
   X,
   Shuffle,
 } from "lucide-react";
-import { heroes, start, step } from "./game";
+import { heroes, start, step, totems } from "./game";
 import "@fontsource/cinzel/latin-700.css";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
@@ -41,14 +41,113 @@ function art(i) {
     backgroundPosition: (i % 3) * 50 + "% " + Math.floor(i / 3) * 50 + "%",
   };
 }
+function PowerIcon({ id }) {
+  return (
+    <div
+      className="powerIcon"
+      style={art(id)}
+      role="img"
+      aria-label={heroes[id][1]}
+    />
+  );
+}
+function useCast(board, event, speed) {
+  React.useLayoutEffect(() => {
+    if (
+      event?.power == null ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const root = board.current;
+    const actor = root.querySelector(".acting");
+    const orb = actor.querySelector(".socket .powerIcon");
+    const hero = actor.querySelector(".medallion");
+    const enemy = root.querySelector(".fighter:not(.acting) .medallion");
+    const target = event.target
+      ? root.querySelector('[data-unit="' + event.target + '"]')
+      : [1, 2, 5, 8].includes(event.power)
+        ? enemy
+        : hero;
+    const center = (e) => {
+      const r = e.getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    };
+    const [x, y] = center(target || enemy);
+    const offset = (e) => {
+      const [a, b] = center(e);
+      return "translate(" + (x - a) + "px," + (y - b) + "px)";
+    };
+    const time = 1100 / speed;
+    const spell = root.querySelector(".spell");
+    const rect = root.getBoundingClientRect();
+    spell.style.left = x - rect.x + "px";
+    spell.style.top = y - rect.y + "px";
+    const fx = [];
+    fx.push(
+      orb.animate(
+        [
+          { filter: "brightness(1)" },
+          {
+            filter: "brightness(2.6)",
+            transform: "scale(1.25)",
+            boxShadow: "0 0 26px #ffe58c",
+          },
+          { filter: "brightness(1)" },
+        ],
+        time * 0.45,
+      ),
+    );
+    const missile = actor.querySelector(".missile");
+    const travel = event.power === 5 || event.power === 8 ? hero : target;
+    const [tx, ty] = center(travel || enemy),
+      [ox, oy] = center(orb);
+    fx.push(
+      missile.animate(
+        [
+          { opacity: 0, transform: "scale(.4)" },
+          { opacity: 1, offset: 0.28 },
+          {
+            transform:
+              "translate(" + (tx - ox) + "px," + (ty - oy) + "px) scale(.55)",
+            opacity: 0,
+          },
+        ],
+        time * (travel === hero ? 0.34 : 0.62),
+      ),
+    );
+    if (event.power === 5 || event.power === 8) {
+      fx.push(
+        hero.animate(
+          [
+            { transform: "none" },
+            { transform: "scale(1.1)", offset: 0.3 },
+            { transform: offset(hero) + " scale(.86)", offset: 0.58 },
+            { transform: "none" },
+          ],
+          { duration: time, easing: "ease-in-out" },
+        ),
+      );
+    }
+    return () => fx.forEach((f) => f.cancel());
+  }, [event, board]);
+}
 function Arena({ game, set, speed }) {
   const event = game.log[0];
+  const board = React.useRef(null);
+  useCast(board, event, speed);
   const cast = event?.power;
   const Rune = icons[cast];
   return (
-    <div className="arena" style={{ "--duration": 1.12 / speed + "s" }}>
+    <div
+      ref={board}
+      className="arena"
+      style={{ "--duration": 1.12 / speed + "s" }}
+    >
       {game.players.map((p, i) => {
-        const Power = icons[p.id];
+        const units = [...p.units];
+        if (event && event.side !== i)
+          for (const dead of [...event.fallen].reverse())
+            units.splice(dead.index, 0, dead);
         return (
           <React.Fragment key={i}>
             <div
@@ -65,7 +164,16 @@ function Arena({ game, set, speed }) {
                 {p.fatigue > 0 && <em>Fatigue {p.fatigue}</em>}
               </div>
               <div className="medallion">
-                <div className="art" style={art(p.id)} />
+                <div className={"art hero" + p.id} style={art(p.id)} />
+                {p.blade > 0 && (
+                  <div
+                    className="weapon"
+                    title="1 attack · 1 durability remaining"
+                  >
+                    <PowerIcon id={5} />
+                    <label>1 / {p.blade}</label>
+                  </div>
+                )}
                 <div className="hp" title="Health">
                   {p.hp}
                 </div>
@@ -74,7 +182,10 @@ function Arena({ game, set, speed }) {
                 </div>
               </div>
               <div className="ability" title={heroes[p.id][2]}>
-                <Power />
+                <div className="socket">
+                  <PowerIcon id={p.id} />
+                  <div className="missile" style={art(p.id)} />
+                </div>
                 {heroes[p.id][1]}
               </div>
             </div>
@@ -102,22 +213,36 @@ function Arena({ game, set, speed }) {
               <output>Deck {p.deck}</output>
             </div>
             <div className={"lane " + (i ? "enemy" : "friendly")}>
-              {Array.from({ length: p.units }, (_, j) => {
-                const attacking = event?.side === i && j < event.attacks;
-                const name = p.id === 3 ? "Guard" : "Storm Totem";
+              {units.map((u) => {
+                const attacking =
+                  event?.side === i && event.attacking.includes(u.key);
+                const title =
+                  u.name +
+                  " · " +
+                  u.attack +
+                  " attack · " +
+                  u.hp +
+                  " health · " +
+                  u.trait;
                 return (
-                  <div className="arrival" key={j} title={name + " · 1 attack"}>
+                  <div
+                    key={u.key}
+                    data-unit={u.key}
+                    className={"arrival " + (!u.hp ? "fallen" : "")}
+                    title={title}
+                  >
                     <div
                       key={attacking ? event.turn : "idle"}
                       className={
                         "minion " +
-                        (p.id === 6 ? "totem " : "") +
-                        (attacking ? "strike" : "")
+                        (u.type >= 0 ? "totem t" + u.type : "") +
+                        (attacking ? " strike" : "")
                       }
                       role="img"
-                      aria-label={name + " · 1 attack"}
+                      aria-label={title}
                     >
-                      <strong>1</strong>
+                      <strong>{u.attack}</strong>
+                      <strong className="life">{u.hp}</strong>
                     </div>
                   </div>
                 );
@@ -181,7 +306,7 @@ function App() {
     [game, set] = useState(null),
     [running, run] = useState(false),
     [rules, show] = useState(false);
-  const Icon = icons[id];
+
   function fight() {
     set(start(id, (id + 1 + Math.floor(Math.random() * 8)) % 9));
     run(true);
@@ -230,7 +355,7 @@ function App() {
                   <button
                     key={name}
                     style={art(i)}
-                    className="art tile"
+                    className={"art tile hero" + i}
                     aria-pressed={id === i}
                     onClick={() => pick(i)}
                   >
@@ -248,17 +373,32 @@ function App() {
               })}
             </div>
             <aside>
-              <div className="art portrait" style={art(id)}>
+              <div className={"art portrait hero" + id} style={art(id)}>
                 <h2>{heroes[id][0]}</h2>
               </div>
               <div className="power">
-                <Icon size={26} />
+                <PowerIcon id={id} />
                 <div>
                   <small>Hero power</small>
                   <h3>{heroes[id][1]}</h3>
                 </div>
               </div>
               <p>{heroes[id][2]}</p>
+              {id === 6 && (
+                <div className="traits">
+                  {totems.map((t, i) => (
+                    <div key={t.name}>
+                      <div className={"minion totem t" + i} />
+                      <div>
+                        <strong>
+                          {t.name} {t.attack}/{t.hp}
+                        </strong>
+                        {t.trait}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
               <button className="gold" onClick={fight}>
                 <Swords />
                 Start battle
