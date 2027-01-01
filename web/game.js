@@ -53,11 +53,13 @@ export function step(game) {
   const p = players[side],
     enemy = players[1 - side];
   const events = [];
-  let power = null;
+  let power = null,
+    attacks = 0;
+  const beforeDraw = p.deck;
   draw(p, events);
   if (p.hp && turn > 1) {
     const round = Math.ceil(turn / 2);
-    const attacks = p.id === 6 ? (round % 2 === 0 ? p.units : 0) : p.units;
+    attacks = p.id === 6 ? (round % 2 === 0 ? p.units : 0) : p.units;
     if (attacks) {
       hit(enemy, attacks);
       events.push("Summons −" + attacks);
@@ -100,7 +102,17 @@ export function step(game) {
   return {
     turn,
     players,
-    log: [{ turn, side, power, text: events.join(" · ") }, ...game.log],
+    log: [
+      {
+        turn,
+        side,
+        power,
+        attacks,
+        drawn: beforeDraw - p.deck,
+        text: events.join(" · "),
+      },
+      ...game.log,
+    ],
     result: !players[0].hp ? "Defeat" : !players[1].hp ? "Victory" : "",
   };
 }

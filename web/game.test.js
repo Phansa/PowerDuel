@@ -39,3 +39,18 @@ test("only powers actually cast trigger animation cues", () => {
     assert.equal(step(first).log[0].power, null);
   }
 });
+test("guards wait one friendly turn before attacking", () => {
+  let g = step(step(start(0, 3)));
+  assert.equal(g.players[1].units, 1);
+  assert.equal(g.log[0].attacks, 0);
+  g = step(step(g));
+  assert.equal(g.players[1].units, 2);
+  assert.equal(g.log[0].attacks, 1);
+});
+test("deck animation counts actual cards including extra draws", () => {
+  const g = step(start(0, 7));
+  assert.equal(g.log[0].drawn, 1);
+  assert.equal(step(g).log[0].drawn, 2);
+  g.players[1].deck = 0;
+  assert.equal(step(g).log[0].drawn, 0);
+});

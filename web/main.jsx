@@ -14,7 +14,6 @@ import {
   Leaf,
   Check,
   Heart,
-  Layers,
   Pause,
   Play,
   StepForward,
@@ -62,9 +61,7 @@ function Arena({ game, set, speed }) {
               <div className="identity">
                 <small>{i ? "Opponent" : "You"}</small>
                 <h3>{heroes[p.id][0]}</h3>
-                <div className="counts">
-                  <Layers size={15} /> {p.deck} left · {p.hand} held
-                </div>
+                <div className="counts">Hand {p.hand}/10</div>
                 {p.fatigue > 0 && <em>Fatigue {p.fatigue}</em>}
               </div>
               <div className="medallion">
@@ -79,14 +76,52 @@ function Arena({ game, set, speed }) {
               <div className="ability" title={heroes[p.id][2]}>
                 <Power />
                 {heroes[p.id][1]}
-                {p.units > 0 && (
-                  <div className="units">
-                    {Array.from({ length: p.units }, (_, j) =>
-                      p.id === 3 ? <Shield key={j} /> : <Zap key={j} />,
-                    )}
-                  </div>
-                )}
               </div>
+            </div>
+            <div
+              className={"pile " + (i ? "enemy" : "friendly")}
+              aria-label={
+                (i ? "Opponent" : "Your") + " deck: " + p.deck + " cards"
+              }
+            >
+              {Array.from({ length: Math.ceil(p.deck / 5) }, (_, j) => (
+                <div className="back" key={j} style={{ bottom: j * 4 }}>
+                  ✧
+                </div>
+              ))}
+              {event?.side === i &&
+                Array.from({ length: event.drawn }, (_, j) => (
+                  <div
+                    key={event.turn + "-" + j}
+                    className="back deal"
+                    style={{ animationDelay: (j * 0.16) / speed + "s" }}
+                  >
+                    ✧
+                  </div>
+                ))}
+              <output>Deck {p.deck}</output>
+            </div>
+            <div className={"lane " + (i ? "enemy" : "friendly")}>
+              {Array.from({ length: p.units }, (_, j) => {
+                const attacking = event?.side === i && j < event.attacks;
+                const name = p.id === 3 ? "Guard" : "Storm Totem";
+                return (
+                  <div className="arrival" key={j} title={name + " · 1 attack"}>
+                    <div
+                      key={attacking ? event.turn : "idle"}
+                      className={
+                        "minion " +
+                        (p.id === 6 ? "totem " : "") +
+                        (attacking ? "strike" : "")
+                      }
+                      role="img"
+                      aria-label={name + " · 1 attack"}
+                    >
+                      <strong>1</strong>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
             <div className={"fan " + (i ? "top" : "bottom")}>
               {Array.from({ length: p.hand }, (_, j) => {
@@ -127,7 +162,7 @@ function Arena({ game, set, speed }) {
         <div
           key={"cast" + game.turn}
           className={"spell spell" + cast}
-          style={{ "--origin": event.side ? "-26%" : "26%" }}
+          style={{ "--origin": event.side ? "-28%" : "28%" }}
         >
           <div className="bolt">
             <Rune />
@@ -160,7 +195,12 @@ function App() {
     <>
       <header>
         <strong>
-          <img src={import.meta.env.BASE_URL + "power-duel.png"} width="42" height="42" alt="" />
+          <img
+            src={import.meta.env.BASE_URL + "power-duel.png"}
+            width="42"
+            height="42"
+            alt=""
+          />
           Power Duel
         </strong>
         <button onClick={() => show(true)}>
