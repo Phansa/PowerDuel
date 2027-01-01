@@ -136,7 +136,7 @@ export const foes = [
     "mine",
     17,
     "Dig Crew",
-    "Summon a Tunnel Worker.",
+    "Summon a Tunnel Worker. Defeating a Tunnel Worker grants 1 charge.",
     [12, 12, 13, 13, 16, 12, 1, 17, 20, 10],
   ],
   [
@@ -470,6 +470,12 @@ function settle(s) {
     });
     for (const [i, u] of dead) {
       log(s, library[u.id].name + " fell");
+      if (
+        s.foe === 0 && i === 1 && u.id === 12 && !u.echo && me.charge < 5
+      ) {
+        charge(me, 1);
+        log(s, "Tunnel Worker · +1 charge");
+      }
       for (const p of s.players)
         for (const a of p.board)
           if (!a.echo && library[a.id].deathWatch) charge(p, 1);

@@ -234,12 +234,19 @@ function Match({ s, send, busy, show }) {
               <div className={"lane " + (mine ? "friendly" : "enemy")}>
                 {hero.board.map((u) => {
                   const d = library[u.id];
+                  const chargeReward =
+                    !mine && s.foe === 0 && u.id === 12 && !u.echo;
                   return (
                     <button
                       key={u.uid}
                       data-pawn={u.uid}
-                      aria-label={d.name + " " + u.attack + "/" + u.hp}
-                      title={d.name + " · " + d.text}
+                      aria-label={
+                        d.name + " " + u.attack + "/" + u.hp +
+                        (chargeReward ? " · Defeat for 1 charge" : "")
+                      }
+                      title={
+                        chargeReward ? d.name + " · Defeat for 1 charge" : d.name + " · " + d.text
+                      }
                       onClick={() => interact(u)}
                       style={sprite(u.id)}
                       className={

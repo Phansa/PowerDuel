@@ -59,6 +59,39 @@ test("Weapon attacks once per turn and relic adds durability", () => {
   assert.equal(s.players[1].hp, 14);
   assert.ok(!actions(s).some((a) => a.type === "attack"));
 });
+test("Pip's workers reward charge and can unlock a Warrior power", () => {
+  let s = start();
+  s = move(s, { type: "end" });
+  s = move(s, { type: "end" });
+  const worker = s.players[1].board.find((u) => u.id === 12);
+  assert.ok(worker, "Dig Crew or Pip's deck supplies a worker");
+  s.players[0].charge = 3;
+  s.players[0].hand = [{ id: 16 }];
+  s.players[0].energy = 1;
+  s = move(s, { type: "play", index: 0, target: worker.uid });
+  assert.equal(s.players[0].charge, 5);
+  assert.ok(s.log.includes("Tunnel Worker · +1 charge"));
+  assert.ok(actions(s).some((a) => a.type === "power"));
+});
+test("worker charge is capped and only applies in the Pip encounter", () => {
+  for (const foe of [0, 1]) {
+    let s = createRun(0, 123);
+    battle(s, foe);
+    s.players[0].charge = 3;
+    s.players[0].hand = [{ id: 22 }];
+    s.players[0].energy = 4;
+    s.players[1].board = [1, 2].map((n) => ({
+      id: 12, uid: ++s.serial, hp: 1, max: 1, attack: 1,
+    }));
+    s = move(s, { type: "play", index: 0 });
+    assert.equal(s.players[0].charge, foe === 0 ? 5 : 4);
+    assert.equal(
+      s.log.filter((x) => x === "Tunnel Worker · +1 charge").length,
+      foe === 0 ? 1 : 0,
+    );
+    assert.equal(s.players[1].board.length, 0);
+  }
+});
 test("Camp upgrades one card, shop spends once and spring costs health", () => {
   const s = createRun();
   s.stage = 1;
