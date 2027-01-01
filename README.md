@@ -29,6 +29,6 @@ npm test
 npm run dev
 ```
 
-The [Pages workflow](.github/workflows/pages.yml) tests and publishes the game after pushes to master. The original C++ simulator is preserved separately for reference.
+The [Pages workflow](.github/workflows/pages.yml) tests and publishes the game after pushes to master. The [original C++ simulator](https://github.com/Phansa/PowerDuel/tree/archive/cpp) is archived separately.
 
 [MIT license](LICENSE)

@@ -5,7 +5,7 @@ The React app has two modes. `Campaign.jsx` and `run.js` implement Emberdeep, a 
 
 From web/ with Node 22.12+ run `npm ci`, then `npm run dev`. Run `npm test` for engine tests or `npm run build` for production.
 
-The React simulator runs independently of the C++ project. Both players automatically use powers after the opening turn. Guards attack every subsequent friendly turn. Totem Call randomly selects a missing type. Granite intercepts attacks, Grove heals friendly minions, Ember attacks, and Tempest only boosts spells. Hero powers are not spells. Blades strike immediately. Blank cards can be played for free and have no effect. At ten cards, draws burn. Each failed draw increases fatigue damage by one.
+Both players automatically use powers after the opening turn. Guards attack every subsequent friendly turn. Totem Call randomly selects a missing type. Granite intercepts attacks, Grove heals friendly minions, Ember attacks, and Tempest only boosts spells. Hero powers are not spells. Blades strike immediately. Blank cards can be played for free and have no effect. At ten cards, draws burn. Each failed draw increases fatigue damage by one.
 
 ## GitHub Pages
 
