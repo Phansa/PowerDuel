@@ -74,6 +74,9 @@ export const library = [
   spell("Cold Front", 2, "Give an ally +2/+2.", ["buff", 2], "ally"),
   spell("Arc Lance", 3, "Deal 5 to an enemy.", ["hit", 5], "enemy"),
 ];
+export function cardType(card) {
+  return card.hp ? "Minion" : card.weapon ? "Weapon" : "Spell";
+}
 export const classes = [
   ["Warrior", "Heat", "hero0", 0],
   ["Mage", "Frost", "hero2", 7],
@@ -310,6 +313,7 @@ function draw(s, p, n) {
 }
 export function battle(s, id) {
   s.phase = "fight";
+  if (s.build < 3) s.combat = "play";
   s.foe = id;
   s.elite = id > 2;
   s.turn = 1;
@@ -507,18 +511,23 @@ export function actions(s, side = 0) {
   const p = s.players[side],
     q = s.players[1 - side],
     out = [];
+  const phased = !side && s.build < 3;
+  const attacking = phased && s.combat === "attack";
   function add(type, index, aim, optional = false) {
     const list = targets(aim, p, q);
     if (!aim || (!list.length && optional)) out.push({ type, index });
     else for (const u of list) out.push({ type, index, target: u.uid });
   }
-  p.hand.forEach((c, i) => {
-    const d = library[c.id];
-    if (cost(c, p) <= p.energy && (!d.hp || p.board.length < 5))
-      add("play", i, d.aim, !!d.hp);
-  });
-  const b = builds[s.build];
-  if (!side && !p.used && p.charge >= b[2]) add("power", 0, b[6]);
+  if (!attacking) {
+    p.hand.forEach((c, i) => {
+      const d = library[c.id];
+      if (cost(c, p) <= p.energy && (!d.hp || p.board.length < 5))
+        add("play", i, d.aim, !!d.hp);
+    });
+    const b = builds[s.build];
+    if (!side && !p.used && p.charge >= b[2]) add("power", 0, b[6]);
+    if (phased) return [...out, { type: "combat" }];
+  }
   const guards = q.board.filter((u) => library[u.id].guard && !u.echo);
   for (const a of [...p.board, p])
     if (a === p ? p.weapon && !p.swung : a.ready) {
@@ -598,6 +607,7 @@ export function botChoice(s, side) {
   const p = s.players[side],
     q = s.players[1 - side];
   function score(a) {
+    if (a.type === "combat") return 0;
     if (a.type === "power") return a.target === q.uid ? 42 : 40;
     if (a.type === "play") {
       const d = library[p.hand[a.index].id];
@@ -639,10 +649,18 @@ export function move(state, a, frames) {
       (x) => x.type === a.type && x.index === a.index && x.target === a.target,
     );
     if (!legal) return state;
+    if (legal.type === "combat") {
+      s.combat = "attack";
+      log(s, "Combat begins");
+      return s;
+    }
     animate(legal, 0, () => apply(s, 0, legal));
     return s;
   }
+  if (s.build < 3 && s.combat !== "attack") return state;
+  if (s.build < 3) s.enemyTurn = true;
   dawn(s, 1);
+  if (s.build < 3) frame();
   if (s.turn % 2 === 0) {
     animate({ type: "power" }, 1, () => enemyPower(s));
   }
@@ -651,8 +669,10 @@ export function move(state, a, frames) {
     if (!next) break;
     animate(next, 1, () => apply(s, 1, next));
   }
+  delete s.enemyTurn;
   if (s.phase === "fight") {
     s.turn++;
+    if (s.build < 3) s.combat = "play";
     dawn(s, 0);
     if (s.turn > 15) {
       hurt(s.players[0], s.turn - 15);

@@ -3,6 +3,7 @@ import Campaign from "./Campaign";
 import Table from "./Table";
 import {
   library,
+  cardType,
   builds,
   classes,
   regions,
@@ -60,7 +61,7 @@ function TypeMark({ type }) {
 function Card({ c, player, click, selected, disabled, distinguish = false }) {
   const d = library[c.id],
     bonus = Number(!!c.plus),
-    type = d.hp ? "Minion" : d.weapon ? "Weapon" : "Spell",
+    type = cardType(d),
     energy = cost(c, player || { charge: 0 }),
     short = player && energy > player.energy;
   return (
@@ -103,6 +104,8 @@ function Match({ s, send, busy, show }) {
     build = builds[s.build],
     cls = classes[s.build < 3 ? 0 : s.build - 2];
   const legal = actions(s);
+  const phased = s.build < 3;
+  const combat = s.combat === "attack";
   React.useLayoutEffect(() => {
     const m = s.motion;
     if (!m) return;
@@ -178,7 +181,19 @@ function Match({ s, send, busy, show }) {
           : "";
   }
   return (
-    <fieldset disabled={busy}>
+    <fieldset disabled={busy} className={phased ? "warriorBattle" : undefined}>
+      {phased && (
+        <section className="warriorSteps" aria-label="Combat phase" aria-live="polite">
+          <div className="stepLabels">
+            <span className={!combat && !s.enemyTurn ? "current" : ""}>1 · Play cards</span>
+            <span className={combat && !s.enemyTurn ? "current" : ""}>2 · Combat</span>
+            <span className={s.enemyTurn ? "current" : ""}>3 · Enemy turn</span>
+          </div>
+          <p>{s.enemyTurn ? foe[0] + " is taking a turn." : combat
+            ? "Select a ready minion or armed hero, then a highlighted enemy. End turn when finished."
+            : "Play cards or use your deck power. Begin combat when ready."}</p>
+        </section>
+      )}
       <Table mode="skirmish">
         {[q, p].map((hero, i) => {
           const mine = i === 1;
@@ -301,8 +316,8 @@ function Match({ s, send, busy, show }) {
           );
         })}
         <div className="turnTag">T{s.turn}</div>
-        <button className="gold finish" onClick={() => commit({ type: "end" })}>
-          End turn
+        <button className="gold finish" onClick={() => commit({ type: phased && !combat ? "combat" : "end" })}>
+          {phased && !combat ? "Begin combat" : "End turn"}
         </button>
         <button
           className="notice"

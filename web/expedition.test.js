@@ -8,6 +8,8 @@ import {
   pick,
   botChoice,
   battle,
+  cardType,
+  library,
 } from "./expedition.js";
 function start() {
   const s = createRun(0, 123);
@@ -19,6 +21,49 @@ function play(s, id, target) {
   s.players[0].energy = 8;
   return move(s, { type: "play", index: 0, target });
 }
+function combat(s) {
+  return move(s, { type: "combat" });
+}
+function endTurn(s) {
+  return move(s, { type: "end" });
+}
+test("Warrior plays cards and powers before combat, then attacks and ends the turn", () => {
+  let s = start();
+  delete s.combat; // Existing saved fights start in the card play step.
+  s.players[0].charge = 5;
+  s = play(s, 18);
+  assert.ok(actions(s).some((a) => a.type === "power"));
+  assert.ok(!actions(s).some((a) => a.type === "attack"));
+  assert.equal(endTurn(s), s);
+  assert.equal(move(s, { type: "attack", index: "you", target: "boss" }), s);
+  s = combat(s);
+  assert.equal(s.combat, "attack");
+  assert.ok(!actions(s).some((a) => ["play", "power", "combat"].includes(a.type)));
+  assert.equal(move(s, { type: "power", index: 0, target: "boss" }), s);
+  s = move(s, { type: "attack", index: "you", target: "boss" });
+  assert.equal(s.players[1].hp, 14);
+  s = endTurn(s);
+  assert.equal(s.turn, 2);
+  assert.equal(s.combat, "play");
+  assert.ok(s.players[1].hand.length || s.log.some((x) => x.startsWith("Boss ·")));
+});
+test("Other classes retain mixed play and attacks, including Rush", () => {
+  for (const build of [3, 4]) {
+    let s = createRun(build, 123);
+    battle(s, 0);
+    s.players[1].board = [{ id: 12, uid: 23, hp: 1, attack: 1 }];
+    s = play(s, 2);
+    assert.ok(actions(s).some((a) => a.type === "attack"));
+    assert.ok(!actions(s).some((a) => a.type === "combat"));
+    assert.equal(combat(s), s);
+    assert.notEqual(endTurn(s), s);
+  }
+});
+test("Card types distinguish minions, spells and weapons without changing IDs", () => {
+  assert.equal(cardType(library[0]), "Minion");
+  assert.equal(cardType(library[16]), "Spell");
+  assert.equal(cardType(library[18]), "Weapon");
+});
 test("Seed replays, summons sleep, board cap and Guard restrict choices", () => {
   let s = start();
   assert.deepEqual(s, start());
@@ -31,6 +76,7 @@ test("Seed replays, summons sleep, board cap and Guard restrict choices", () => 
   assert.equal(play(s, 0).players[0].board.length, 5);
   s.players[0].board[0].ready = true;
   s.players[1].board = [{ id: 1, uid: 9, hp: 3, attack: 2 }];
+  s = combat(s);
   const attacks = actions(s).filter((a) => a.type === "attack");
   assert.equal(attacks.length, 1);
   assert.equal(attacks[0].target, 9);
@@ -44,6 +90,7 @@ test("Rush trades immediately and death triggers resolve", () => {
   let s = start();
   s.players[1].board = [{ id: 10, uid: 23, hp: 1, attack: 2 }];
   s = play(s, 2);
+  s = combat(s);
   const attacks = actions(s).filter((a) => a.type === "attack");
   assert.equal(attacks.length, 1);
   s = move(s, attacks[0]);
@@ -54,6 +101,7 @@ test("Weapon attacks once per turn and relic adds durability", () => {
   let s = start();
   s.relics = [3];
   s = play(s, 18);
+  s = combat(s);
   s = move(s, { type: "attack", index: "you", target: "boss" });
   assert.equal(s.players[0].weapon.uses, 2);
   assert.equal(s.players[1].hp, 14);
@@ -61,8 +109,8 @@ test("Weapon attacks once per turn and relic adds durability", () => {
 });
 test("Pip's workers reward charge and can unlock a Warrior power", () => {
   let s = start();
-  s = move(s, { type: "end" });
-  s = move(s, { type: "end" });
+  s = endTurn(combat(s));
+  s = endTurn(combat(s));
   const worker = s.players[1].board.find((u) => u.id === 12);
   assert.ok(worker, "Dig Crew or Pip's deck supplies a worker");
   s.players[0].charge = 3;
@@ -168,4 +216,14 @@ test("every starter power has the right target, effect and cooldown", () => {
     assert.equal(s.players[0].energy, build === 2 ? 2 : 1);
     assert.ok(!actions(s).some((a) => a.type === "power"));
   }
+});
+
+test("Warrior enemy turn is visible in frames and never persisted", () => {
+  let s = combat(start());
+  const frames = [];
+  s = move(s, { type: "end" }, frames);
+  assert.ok(frames.some((frame) => frame.enemyTurn === true));
+  assert.equal(s.enemyTurn, undefined);
+  assert.equal(s.combat, "play");
+  assert.ok(frames.some((frame) => frame.combat === "play"));
 });
