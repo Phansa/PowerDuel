@@ -48,22 +48,38 @@ function sprite(id) {
       "%",
   };
 }
-function Card({ c, player, click, selected, disabled }) {
+function TypeMark({ type }) {
+  const paths = {
+    Minion: <><path d="M5 18V9l3-5 4-2 4 2 3 5v9l-4 4v-7H9v7z"/><path d="M7 10h10M10 12h4" fill="none"/></>,
+    Spell: <path d="M13 2c2 5-1 7 2 10 1-2 3-3 4-4 3 7 0 13-7 14-6-1-9-5-7-10 1-3 4-5 5-8 0 4 1 5 2 6 2-3 2-5 1-8z"/>,
+    Weapon: <><path d="M19 2l-1 7-8 9-4-4 9-9z"/><path d="M4 12l8 8M3 22l5-6" fill="none"/></>,
+  };
+  return <svg viewBox="0 0 24 24" aria-hidden="true" className="typeMark" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">{paths[type]}</svg>;
+}
+
+function Card({ c, player, click, selected, disabled, distinguish = false }) {
   const d = library[c.id],
-    bonus = Number(!!c.plus);
+    bonus = Number(!!c.plus),
+    type = d.hp ? "Minion" : d.weapon ? "Weapon" : "Spell",
+    energy = cost(c, player || { charge: 0 }),
+    short = player && energy > player.energy;
   return (
     <button
-      className={"piece " + (selected ? "chosen" : "")}
+      className={"piece " + (selected ? "chosen" : "") + (distinguish ? " typedCard type-" + type.toLowerCase() : "")}
       onClick={click}
       disabled={disabled}
+      aria-pressed={selected}
     >
       <div className="illustration" style={sprite(c.id)}>
-        <b>{cost(c, player || { charge: 0 })}</b>
+        <b>{distinguish ? energy + " ⚡" : energy}</b>
       </div>
       <h4>
         {d.name}
         {c.plus ? " +" : ""}
       </h4>
+      {distinguish && (
+        <span className="cardType"><TypeMark type={type} />{type}</span>
+      )}
       <small>
         {d.hp
           ? d.attack + bonus + " ⚔  " + (d.hp + bonus) + " ♥"
@@ -72,6 +88,11 @@ function Card({ c, player, click, selected, disabled }) {
             : "Spell"}
       </small>
       <div>{d.text || "Minion"}</div>
+      {distinguish && (
+        <span className={"cardEnergy " + (short ? "short" : "")}>
+          {energy} energy{player ? " · " + player.energy + " available" : ""}{short ? " · Need " + (energy - player.energy) + " more" : ""}
+        </span>
+      )}
     </button>
   );
 }
@@ -309,6 +330,7 @@ function Match({ s, send, busy, show }) {
             c={c}
             key={i + "-" + c.id}
             player={p}
+            distinguish={s.build < 3}
             selected={selected?.[0] === "play" && selected[1] === i}
             disabled={!choices("play", i).length}
             click={() => use("play", i)}
@@ -386,7 +408,7 @@ export default function Expedition({ simulate }) {
   const cards = (list, fn) => (
     <div className="row">
       {list.map((c, i) => (
-        <Card key={i} c={c} click={() => (fn ? fn(c, i) : show(c.id))} />
+        <Card key={i} c={c} distinguish={s?.build < 3} click={() => (fn ? fn(c, i) : show(c.id))} />
       ))}
     </div>
   );
@@ -616,6 +638,7 @@ export default function Expedition({ simulate }) {
                         <Card
                           key={id}
                           c={{ id }}
+                          distinguish={s.build < 3}
                           disabled={s.phase === "shop" && s.gold < 30}
                           click={() => advance(pick, id)}
                         />
